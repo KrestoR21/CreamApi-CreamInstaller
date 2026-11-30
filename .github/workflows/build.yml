@@ -1,40 +1,32 @@
-name: CI Build
+name: Build CreamInstaller
 
 on:
+  workflow_dispatch:
   push:
-    branches: [ main, master, develop ]
-  pull_request:
-    branches: [ main, master ]
+    branches: [ "main", "master", "develop" ]
 
 jobs:
   build:
-    name: Build & Verify
     runs-on: windows-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup .NET
+      - name: Setup .NET 9
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.x'
 
-      - name: Restore dependencies
+      - name: Restore
         run: dotnet restore CreamInstaller/CreamInstaller.csproj
 
-      - name: Build (Release)
-        run: dotnet build CreamInstaller/CreamInstaller.csproj -c Release --no-restore
+      - name: Build Release
+        run: dotnet build CreamInstaller/CreamInstaller.csproj -c Release --no-restore -o ./output
 
-      - name: Check code formatting
-        run: dotnet format CreamInstaller/CreamInstaller.csproj --verify-no-changes --severity info
-        continue-on-error: true
-
-      - name: Upload build artifact
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CreamInstaller-build
-          path: CreamInstaller/bin/Release/net9.0-windows/
+          name: CreamInstaller-Release
+          path: ./output
           retention-days: 7
